@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Management</title>
+    <script type="module">
+        // Import Firebase App và Database
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getDatabase, ref, set, get } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        // Cấu hình Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+            authDomain: "msgapp-6be20.firebaseapp.com",
+            databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "msgapp-6be20",
+            storageBucket: "msgapp-6be20.firebasestorage.app",
+            messagingSenderId: "34053619852",
+            appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+        };
+
+        // Khởi tạo Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Hàm thêm sản phẩm
+        window.addProduct = function() {
+            const userName = document.getElementById('userName').value; // Tên người dùng
+            const productId = document.getElementById('productId').value; // ID sản phẩm
+            const productName = document.getElementById('productName').value; // Tên sản phẩm
+            const productPrice = document.getElementById('productPrice').value; // Giá sản phẩm
+            const productQuantity = document.getElementById('productQuantity').value; // Số lượng sản phẩm
+            const productImage = document.getElementById('productImage').value; // Liên kết ảnh sản phẩm
+
+            // Tạo đối tượng sản phẩm
+            const productData = {
+                name: productName,
+                price: productPrice,
+                quantity: productQuantity,
+                image: productImage // Thêm liên kết ảnh vào đối tượng sản phẩm
+            };
+
+            // Kiểm tra xem người dùng đã tồn tại hay chưa
+            const userRef = ref(database, 'cart/' + userName);
+            get(userRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                    // Người dùng đã tồn tại, thêm sản phẩm vào giỏ hàng
+                    set(ref(database, 'cart/' + userName + '/' + productId), productData)
+                    .then(() => {
+                        alert('Sản phẩm đã được thêm vào giỏ hàng của ' + userName + '!');
+                    }).catch((error) => {
+                        console.error('Lỗi khi thêm sản phẩm:', error);
+                    });
+                } else {
+                    // Người dùng chưa tồn tại, tạo người dùng mới và thêm sản phẩm
+                    set(userRef, {
+                        [productId]: productData
+                    }).then(() => {
+                        alert('Người dùng đã được tạo và sản phẩm đã được thêm vào giỏ hàng của ' + userName + '!');
+                    }).catch((error) => {
+                        console.error('Lỗi khi tạo người dùng:', error);
+                    });
+                }
+            }).catch((error) => {
+                console.error('Lỗi khi kiểm tra người dùng:', error);
+            });
+        };
+    </script>
+</head>
+<body>
+    <h1>Quản lý giỏ hàng</h1>
+    <div>
+        <h2>Thêm sản phẩm vào giỏ hàng</h2>
+        <input type="text" id="userName" placeholder="Tên người dùng" required>
+        <input type="text" id="productId" placeholder="ID sản phẩm" required>
+        <input type="text" id="productName" placeholder="Tên sản phẩm" required>
+        <input type="text" id="productPrice" placeholder="Giá" required>
+        <input type="number" id="productQuantity" placeholder="Số lượng" required>
+        <input type="text" id="productImage" placeholder="Liên kết ảnh sản phẩm" required> <!-- Thêm trường cho liên kết ảnh sản phẩm -->
+        <button onclick="addProduct()">Thêm sản phẩm</button>
+    </div>
+</body>
+</html>

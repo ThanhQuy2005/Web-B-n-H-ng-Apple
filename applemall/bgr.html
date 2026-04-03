@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"> 
+    <title>Layout</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script> 
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" type="text/css" href="bgr.css">
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+      import { getDatabase, ref, get, remove } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+   
+      const firebaseConfig = {
+          apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+          authDomain: "msgapp-6be20.firebaseapp.com",
+          databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "msgapp-6be20",
+          storageBucket: "msgapp-6be20.firebasestorage.app",
+          messagingSenderId: "34053619852",
+          appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const database = getDatabase(app);
+   
+      function updateUsernameDisplay() {
+          const username = localStorage.getItem('username');
+          const usernameDisplay = document.getElementById('usernameDisplay');
+          const checkav = document.getElementById('checkav');
+
+          if (username) {
+              usernameDisplay.textContent = `${username}`; // Cập nhật nội dung của span
+              checkav.style.display = 'none'; // Ẩn thông báo nếu có username
+          } else {
+              usernameDisplay.textContent = 'Đăng nhập'; // Hiển thị thông báo nếu chưa đăng nhập
+              checkav.style.display = 'block'; // Hiển thị thông báo nếu không có username
+          }
+      }
+
+      window.onload = function() {
+        updateUsernameDisplay(); // Cập nhật hiển thị tên người dùng
+        const userName = localStorage.getItem('username');
+        if (userName) {
+            checkCart(); // Tự động kiểm tra giỏ hàng nếu đã đăng nhập
+        }
+
+        // Cập nhật tổng tiền mỗi 5 giây
+        setInterval(() => {
+            calculateTotal(); // Gọi hàm tính tổng tiền
+        }, 100); // 5000 milliseconds = 5 seconds
+      };
+
+      window.checkCart = function() {
+          const userName = localStorage.getItem('username'); // Lấy username từ localStorage
+          if (!userName) {
+              alert("Bạn cần đăng nhập để xem giỏ hàng.");
+              return;
+          }
+          const userRef = ref(database, 'cart/' + userName);
+          const cartList = document.getElementById('cartList');
+
+          cartList.innerHTML = '';
+
+          get(userRef).then((snapshot) => {
+              if (snapshot.exists()) {
+                  const cartItems = snapshot.val();
+                  for (const product in cartItems) {
+                      const item = cartItems[product];
+                      const listItem = document.createElement('li');
+                      listItem.className = "list-group-item d-flex align-items-center";
+                      listItem.innerHTML = `
+                          <div style="display:flex ; width: 100%;">
+                              <input type="checkbox" class="product-checkbox" data-price="${item.price}" onchange="calculateTotal()">
+                              <img src="${item.image}" alt="Image of ${item.name}" class="img-thumbnail" style="width: 100px; height: 100px; margin-right: 15px;">
+                              <p style="display:none">${product}</p>
+                              <div style="flex-grow: 1;">
+                                  <strong>${item.name}</strong>
+                                  <p class="mb-1">Giá: <span class="text-success">${item.price}</span></p>
+                              </div>
+                              
+                              <p class="mb-1">Số lượng: <input type="number" style="width:30%" class="form-control" value="${item.quantity}" min="1" onchange="updateQuantity('${userName}', '${product}', this.value)"></p>
+                              <button style="margin-left: 10px;" class="btn btn-danger btn-sm" onclick="removeItem('${userName}', '${product}')">Xóa</button>
+                          </div>
+                      `;
+                      cartList.appendChild(listItem);
+                  }
+              } else {
+                  // Nếu giỏ hàng trống
+                  cartList.innerHTML = '<li class="list-group-item">Bạn chưa có sản phẩm nào ở giỏ hàng.</li>';
+              }
+          }).catch((error) => {
+              console.error('Error checking cart:', error);
+          });
+      };
+
+      window.calculateTotal = function() {
+          const checkboxes = document.querySelectorAll('.product-checkbox');
+          let total = 0;
+          checkboxes.forEach(checkbox => {
+              if (checkbox.checked) {
+                  const price = parseFloat(checkbox.getAttribute('data-price'));
+                  const quantity = parseInt(checkbox.closest('.list-group-item').querySelector('input[type="number"]').value);
+                  total += price * quantity;
+              }
+          });
+          document.getElementById('totalPrice').textContent = formatNumber(total.toFixed(2) * 1000000); // Cập nhật tổng tiền
+      };
+
+      function updateQuantity(userName, product, quantity) {
+        const productRef = ref(database, 'cart/' + userName + '/' + product);
+        // Cập nhật số lượng sản phẩm trong cơ sở dữ liệu
+        set(productRef, { quantity: quantity }).then(() => {
+            calculateTotal(); // Tính lại tổng tiền sau khi cập nhật số lượng
+        }).catch((error) => {
+            console.error('Error updating quantity:', error);
+        });
+    }
+
+      function formatNumber(num) {
+          return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); // Thêm dấu chấm vào mỗi ba số
+      }
+
+      window.removeItem = function(userName, product) {
+          const productRef = ref(database, 'cart/' + userName + '/' + product);
+          remove(productRef).then(() => {
+              alert('Product removed from cart.');
+              checkCart();
+          }).catch((error) => {
+              console.error('Error removing product:', error);
+          });
+      };
+
+      document.getElementById('clear-username').addEventListener('click', () => {
+          // Xóa username khỏi localStorage
+          localStorage.removeItem('username');
+          location.reload();
+      });
+      document.getElementById('viewSelectedProducts').addEventListener('click', () => {
+        const selectedProducts = [];
+        const checkboxes = document.querySelectorAll('.product-checkbox');
+
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const product = {
+                    id: checkbox.closest('.list-group-item').querySelector('p[style="display:none"]').textContent, // Lấy ID từ thẻ <p>
+                    name: checkbox.closest('.list-group-item').querySelector('strong').textContent,
+                    price: parseFloat(checkbox.getAttribute('data-price')),
+                    quantity: parseInt(checkbox.closest('.list-group-item').querySelector('input[type="number"]').value),
+                    image: checkbox.closest('.list-group-item').querySelector('img').src
+                };
+                selectedProducts.push(product);
+            }
+        });
+
+        // Lưu thông tin sản phẩm đã chọn vào localStorage
+        localStorage.setItem('selectedProducts', JSON.stringify(selectedProducts));
+
+        // Chuyển đến trang mới
+        window.location.href = 'selected_products.html'; // Đường dẫn đến trang mới
+    });
+    </script>
+</head>
+<body>
+  <div class="hedding">
+    <!-- Header -->
+  <header class="container">
+    <a href="Layout.php"><img class="pull-right" src="images/logo/logo1.jpg" width="200" height="130"/></a>
+    <div class="Shopping-mall">
+        <h1>APPLE - MALL</h1>
+        <h5>cửa hàng trực tuyến của apple</h5>
+    </div>
+  </header>
+  <!-- Navbar -->
+  <nav class="navbar navbar-inverse">
+    <div class="container">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+          <ul class="nav navbar-nav">
+            <a class="navbar-brand" href="Layout.php"><span class="bi bi-apple"></span> Trang chủ </a>
+            <li class="dropdown"><a href="#" class=" dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-list-alt"></span> Danh mục<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="macbook.html">Macbook</a></li>
+                <li><a href="#">iPhone</a></li>
+                <li><a href="#">iPad</a></li>
+                <li><a href="#">Apple Watch</a></li>
+                <li><a href="#">AirPods</a></li>
+                <li><a href="#">AirTag</a></li>
+                <li><a href="#">Apple TV 4K</a></li>
+                <li><a href="#">Phụ kiện</a></li>
+              </ul>
+            </li>
+            <li><a href="lienhe.html"><span class="glyphicon glyphicon-earphone"></span> Liên hệ</a></li>
+            <li><a href="gopy.html"><span class="glyphicon glyphicon-envelope"></span> Góp ý</a></li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-shopping-cart"></span> Đơn mua<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="#">Chờ xác nhận</a></li>
+                <li><a href="#">Chờ lấy hàng</a></li>
+                <li><a href="#">Đang giao</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="#">Đánh giá sản phẩm</a></li>
+              </ul>
+            </li>
+          <form class="navbar-form navbar-left">
+            <div class="form-group">
+              <input type="text" class="form-control" placeholder="Bạn cần tìm gì...">
+            </div>
+            <button type="submit" class="btn btn-default">Tra cứu</button>
+          </form>
+          <ul class="nav navbar-nav navbar-right">
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-globe"></span> Ngôn ngữ<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="#">English</a></li>
+                <li><a href="#">Tiếng Việt </a></li>
+              </ul>
+            </li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-user"></span> <span id="usernameDisplay"></span><span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a id="craccount" href="login.html">Đăng nhập</a></li>
+                <li><a id="craccount1" href="login.html">Đăng ký tài khoản</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a id="clear-username" href="#">Đăng xuất</a></li>
+                <li><a href="getpass.html">Đổi mật khẩu</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div><!-- /.navbar-collapse -->
+      </div><!-- /.container-fluid -->
+  </nav>
+  </div>
+  <div class="Layout">
+    <div class="container" style="height: auto">
+      <div class="input-group">
+          <span id="checkav">Bạn chưa có sản phẩm trong giỏ hàng</span>
+      </div>
+      <ul class="list-group mt-3" id="cartList">
+        <!-- Cart items will be displayed here -->
+      </ul>
+      <h3>Tổng tiền: <span id="totalPrice">0</span> VNĐ</h3>
+      <button id="viewSelectedProducts" class="btn btn-primary">Xem sản phẩm đã chọn</button>
+    </div>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <script src="bgr.js"></script>
+  </div>
+  <script> 
+    let username = localStorage.getItem("username");
+    if (username) {
+    // Cập nhật nội dung của span với username
+    document.getElementById("usernameDisplay").textContent = username;
+    hideLink()
+    hideLink1()
+  } else {
+    // Nếu không có username, có thể hiển thị một thông báo mặc định
+    document.getElementById("usernameDisplay").textContent = "Đăng nhập";
+    
+    
+  }
+  document.getElementById('clear-username').addEventListener('click', () => {
+    // Xóa username khỏi localStorage
+    localStorage.removeItem('username');
+    location.reload();
+  });
+  function hideLink() {
+    // Lấy phần tử <a> theo ID
+    let link = document.getElementById("craccount");
+    // Ẩn phần tử bằng cách thay đổi thuộc tính display
+    link.style.display = "none";
+  }
+  function hideLink1() {
+      // Lấy phần tử <a> theo ID
+      let link1 = document.getElementById("craccount1");
+      link1.style.display = "none";
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet"href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"> 
+    <title>Layout</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script> 
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" type="text/css" href="Poly.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="container" >
+    <a href="Layout.html"><img class = "pull-right" src="images/logo/logo1.jpg" width="200" height="130"/><a></a>
+    <div class="Shopping-mall">
+        <h1>APPLE - MALL</h1>
+        <h5>cửa hàng trực tuyến của apple</h5>
+    </div>
+  </header>
+  <!-- Navbar -->
+  <nav class="navbar navbar-inverse">
+    <div class="container">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header" style="margin-right: 30px;">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+          <ul class="nav navbar-nav">
+            <a class="navbar-brand" href="Layout.html"><span class="bi bi-apple"></span> Trang chủ </a>
+            <li><a href="#"><span class="glyphicon glyphicon-list-alt"></span> Danh mục</a></li>
+            <li><a href="lienhe.html"><span class="glyphicon glyphicon-earphone"></span> Liên hệ</a></li>
+            <li><a href="gopy.html"><span class="glyphicon glyphicon-envelope"></span> Góp ý</a></li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-shopping-cart"></span> Đơn mua<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="#">Chờ xác nhận</a></li>
+                <li><a href="#">Chờ lấy hàng</a></li>
+                <li><a href="#">Đang giao</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="#">Đánh giá sản phẩm</a></li>
+              </ul>
+            </li>
+          
+          <ul class="nav navbar-nav navbar-right">
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-globe"></span> Ngôn ngữ<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="#">English</a></li>
+                <li><a href="#">Tiếng Việt</a></li>
+              </ul>
+            </li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-user"></span> Tài khoản<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="#">Đăng nhập</a></li>
+                <li><a href="#">Đăng ký tài khoản</a></li>
+                <li><a href="#">Quên mật khẩu</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="#">Đăng xuất</a></li>
+                <li><a href="#">Đổi mật khẩu</a></li>
+                <li><a href="#">Cập nhật hồ sơ</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div><!-- /.navbar-collapse -->
+      </div><!-- /.container-fluid -->
+  </nav>
+        <div class = "container">
+          <aside class="col-sm-3">
+            <div class = "poly-cart">
+              <div class="panel panel-default">
+                
+              </div>
+            </div> 
+            <div class="panel panel-default">
+              <div class="panel-body">
+                <form>
+                  <input placeholder="Nhập tên sản phẩm..." class="form-control"/>
+                </form>
+              </div>
+            </div> 
+            <div class="panel panel-default">
+              <div class="panel-heading">
+                <span class = "glyphicon glyphicon-th-list"></span>
+                <strong> Danh mục</strong>
+              </div>
+              <div class="list-group">
+                <a href="#" class="list-group-item">Macbook</a>
+                <a href="#" class="list-group-item">iPhone</a>
+                <a href="#" class="list-group-item">iPad</a>
+                <a href="#" class="list-group-item">Apple Watch</a>
+                <a href="#" class="list-group-item">AirPods</a>
+                <a href="#" class="list-group-item">AirTag</a>
+                <a href="#" class="list-group-item">Apple TV 4K</a>
+                <a href="#" class="list-group-item">Phụ kiện</a>
+              </div>
+            </div>
+          </aside>
+            <article class="col-sm-9">
+              <div class="container-SP">
+                <div class="login-container">
+                    <h2>Đăng nhập</h2>
+                    <form id="loginForm">
+                        <label for="phone">Email/Số điện thoại</label>
+                        <input class="ip" type="tel" id="phone" name="phone" placeholder="Nhập email hoặc số điện thoại" required><br>
+            
+                        <label for="password">Mật khẩu</label>
+                        <input class="ip" type="password" id="password" name="password" placeholder="Nhập mật khẩu" required>
+            
+                        <button class="btdn" type="submit">Đăng nhập</button>
+                    </form>
+                    
+                    <div class="divider">hoặc</div>
+            
+                    <button class="google-login">
+                        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo">Đăng nhập bằng Google
+                    </button>
+                    <!-- Thêm phần liên kết tới trang đăng ký -->
+                    <p class="signup-text">
+                      Chưa có tài khoản? <a href="dk.html">Đăng ký ngay</a>
+                    </p>
+                    <p id="error-message" style="color: red;"></p>
+                </div>
+            
+            </div>
+          </article>
+        </div>
+    </div>
+    <div class="fixed-icons">
+        <!-- ChatBox -->
+        <a href="#" class="icon-container"><img src="images/logo/chatbox.png" alt=""></a>
+        <a href="https://zalo.me/"><img src="images/logo/Icon_of_Zalo.svg.webp" alt="Zalo"></a>
+        <a href="face.html"><img src="images/logo/facebook.png" alt=""></a>
+        <a href="https://messenger.com/"><img src="images/logo/messenger.webp" alt="Messenger"></a>
+    </div>
+      <!-- Footer -->
+      <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><b>Giới thiệu Apple Mall</b></h3>
+                <ul>
+                    <li><a href="#">Giới thiệu Chung</a></li>
+                    <li><a href="#">Hướng dẫn mua hàng Online</a></li>
+                    <li><a href="#">Hình thức thanh toán</a></li>
+                    <li><a href="#">Quy trình giao hàng</a></li>
+                    <li><a href="#">Quy định sao lưu dữ liệu</a></li>
+                    <li><a href="#">Tuyển dụng</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3><b>Các chính sách</b></h3>
+                <ul>
+                    <li><a href="#">Chính sách bảo hành</a></li>
+                    <li><a href="#">Chính sách đổi trả</a></li>
+                    <li><a href="#">Trả góp 0% lãi suất</a></li>
+                    <li><a href="#">Đổi cũ lấy mới</a></li>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Câu hỏi thường gặp</a></li>
+                    <li><a href="#">Điều khoản sử dụng</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section contact-info">
+                <h3><b>Thông tin liên hệ</b></h3>
+                <p>Mua hàng: <strong>1900.xx.xx.xx</strong> (8h00 - 21h30)</p>
+                <p>Bảo hành: <strong>1900.xx.xx.xx</strong> (9h00 - 18h30)</p>
+                <p>Khếu nại: <strong>1900.xx.xx.xx</strong></p>
+                <p>Hợp tác kinh doanh: <strong>1900.xx.xx.xx</strong></p>
+                <p>Email: <strong>XXX.com</strong></p>
+            </div>
+
+            <div class="footer-section social">
+                <h3><b>Kết nối với chúng tôi</b></h3>
+                <div class="social-icons">
+                    <a href="#"><img src="images\logo\facebook.png" alt="Facebook"></a>
+                    <a href="#"><img src="images\logo\tiktok.png" alt="TikTok"></a>
+                    <a href="#"><img src="images\logo\instagram.png" alt="Instagram"></a>
+                    <a href="#"><img src="images\logo\image_159.png" alt="Zalo"></a>
+                </div>
+                <h3><b>Chứng nhận</b></h3>
+                <div class="website-links">
+                  <img src="images\logo\thuong_hieu_manh_2013_icon_b56f772475.svg" alt="CN1">
+                  <img src="images\logo\da_thong_bao_bo_cong_thuong_icon_64785fb3f7.svg" alt="CN2">
+                </div>
+                <h3><b>Phương Thức Thanh Toán</b></h3>
+                <div class="payment-methods">
+                    <img src="images\logo\visa_icon_a6c024d37b.svg" alt="Visa">
+                    <img src="images\logo\mastercard_icon_e336a980d8.svg" alt="matercard">
+                    <img src="images\logo\jcb_icon_535e51317a.svg" alt="JCB">
+                    <img src="images\logo\vnpay_icon_ba16ea588c.svg" alt="QR VN-Pay">
+                    <img src="images\logo\zalopay_icon_f54e43f9b4.svg" alt="ZaloPay">
+                    <img src="images\logo\Property_1_apple_pay_icon_8ed897d7bb.svg" alt="Apple Pay">
+                </div>
+            </div>
+        </div>
+    </footer>
+    <footer class="panel panel-default">
+      <div class = "panel-heading text-center"> 
+          <p>VLU &copy; 2024</p> 
+      </div>
+  </footer>
+  <script src="Scrip.js"></script>
+</body>
+</html>

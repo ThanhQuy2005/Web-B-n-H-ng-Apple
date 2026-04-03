@@ -1,0 +1,96 @@
+body {
+    background: url(https://i.pinimg.com/originals/7e/28/60/7e28602ba1959db39fa98d84655fe7a2.jpg)center / cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+}
+.flex-container {
+    display: flex;
+    justify-content: center; 
+    align-items: center;   
+    height: 600vh;          
+  }
+.centered-content {
+    background-color: white;
+    width: 700px;   /* Tăng chiều rộng */
+    height: 500px;
+    border-radius: 30px;
+    display: flex;
+    justify-content: center; 
+    align-items: center;   
+}
+h1 {
+    font-size: 30px;
+    letter-spacing: -1.5px;
+    margin: 0;
+    margin-top: 50px;
+    margin-bottom: 10px;
+    color: white;
+}
+
+h1.title {
+    font-size: 15px;
+    line-height: 45px;
+    margin: 0;
+    text-shadow: 0 0 10px rgba(16, 64, 74, 0.5);
+}
+form {
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 0 50px;
+    height: 100%;
+    text-align: center;
+}
+
+input {
+    background-color: #fff;
+    outline: none;
+    border: none;
+    border-bottom: 2px solid #adadad;
+    padding: 12px 0px;
+    margin: 8px 0;
+    width: 100%;
+}
+.description {
+    width:50%;
+    height:100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+        to top,
+        rgba(46, 94, 109, 0.4) 40%,
+        rgba(46, 94, 109, 0)
+      );
+    
+}
+.main-form {
+    width:50%;
+    height: 100%;
+    place-items: center
+}
+.form-control {
+    width: 80%;
+    position: relative;
+}
+button {
+    position: relative;
+    border-radius: 20px;
+    border: 1px solid black;
+    background-color: black;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 15px;
+    padding: 12px 80px;
+    letter-spacing: 1px;
+    text-transform: capitalize;
+    transition: 0.3s ease-in-out;
+    cursor: pointer;
+}

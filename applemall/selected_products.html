@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <title>Sản phẩm đã chọn</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="bgr.css">
+
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // Cấu hình Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+            authDomain: "msgapp-6be20.firebaseapp.com",
+            databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "msgapp-6be20",
+            storageBucket: "msgapp-6be20.firebasestorage.app",
+            messagingSenderId: "34053619852",
+            appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+        };
+
+        // Khởi tạo Firebase
+        firebase.initializeApp(firebaseConfig);
+    </script>
+</head>
+<body>
+    <div class="hedding">
+        <!-- Header -->
+        <header class="container">
+            <a href="Layout.php"><img class="pull-right" src="images/logo/logo1.jpg" width="200" height="130"/></a>
+            <div class="Shopping-mall">
+                <h1>APPLE - MALL</h1>
+                <h5>cửa hàng trực tuyến của apple</h5>
+            </div>
+        </header>
+        <!-- Navbar -->
+        <nav class="navbar navbar-inverse">
+            <!-- Navbar content -->
+        </nav>
+    </div>
+    <div class="Layout">
+        <div class="container" style="height: auto">
+            <div class="container">
+                <h1>Sản phẩm đã chọn</h1>
+                <ul class="list-group" id="selectedProductsList">
+                    <!-- Sản phẩm sẽ được hiển thị ở đây -->
+                </ul>
+                
+                <h3>Tổng tiền: <span id="totalPrice">0</span> VND</h3>
+    
+                <!-- Phần nhập thông tin -->
+                <div class="info mt-4">
+                    <h3>Thông tin liên hệ</h3>
+                    <div class="form-group">
+                        <label for="phoneNumber">Số điện thoại:</label>
+                        <input type="text" class="form-control" id="phoneNumber" placeholder="Nhập số điện thoại">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Địa chỉ:</label>
+                        <input type="text" class="form-control" id="address" placeholder="Nhập địa chỉ">
+                    </div>
+                    <button class="btn btn-default" onclick="window.history.back()">Quay lại</button>
+                    <button class="btn btn-success" id="addToCartBtn">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+        <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+        <script src="bgr.js"></script>
+    </div>
+
+    <script>
+        window.onload = function() {
+            console.log(localStorage.getItem('selectedProducts'))
+            const selectedProducts = JSON.parse(localStorage.getItem('selectedProducts')) || [];
+            const selectedProductsList = document.getElementById('selectedProductsList');
+            let total = 0;
+            if (selectedProducts.length > 0) {
+                console.log("Các sản phẩm đã chọn:");
+                selectedProducts.forEach((product, index) => {
+                    console.log(`Sản phẩm ${index + 1}:`);
+                    console.log(`ID: ${product.id}`);
+                    console.log(`Tên: ${product.name}`);
+                    console.log(`Giá: ${product.price}`);
+                    console.log(`Số lượng: ${product.quantity}`);
+                    console.log(`Hình ảnh: ${product.image}`);
+                });
+            } else {
+                console.log("Không có sản phẩm nào được chọn.");
+            }
+            if (selectedProducts.length === 0) {
+                selectedProductsList.innerHTML = '<li class="list-group-item ">Không có sản phẩm nào được chọn.</li>';
+            } else {
+                selectedProducts.forEach(product => {
+                    const price = parseFloat(product.price); // Chuyển đổi giá thành số thực
+                    const quantity = parseInt(product.quantity, 10); // Chuyển đổi số lượng thành số nguyên
+
+                    // Kiểm tra xem giá và số lượng có hợp lệ không
+                    if (!isNaN(price) && !isNaN(quantity)) {
+                        const listItem = document.createElement('li');
+                        listItem.className = "list-group-item d-flex align-items-center";
+                        listItem.innerHTML = `
+                            <div style="display:flex; width: 100%;">
+                                <img src="${product.image}" alt="Image of ${product.name}" class="img-thumbnail" style="width: 100px; height: 100px; margin-right: 15px;">
+                                <div style="flex-grow: 1;">
+                                    <strong>${product.name}</strong>
+                                    <p class="mb-1">Giá: <span class ="text-success">${price.toFixed(2)}</span> VND</p>
+                                    <p class="mb-1">Số lượng: ${quantity}</p>
+                                </div>
+                            </div>
+                        `;
+                        selectedProductsList.appendChild(listItem);
+
+                        // Tính tổng tiền
+                        total += price * quantity; // Tính tổng tiền
+                    } else {
+                        console.error(`Giá hoặc số lượng không hợp lệ cho sản phẩm: ${product.name}`);
+                    }
+                });
+            }
+            let timestamp;
+
+            // Hàm để lấy timestamp chỉ một lần
+            function getTimestampOnce() {
+                if (timestamp === undefined) {
+                    // Chỉ gán giá trị nếu timestamp chưa được gán
+                    timestamp = Date.now(); // Lấy thời gian hiện tại dưới dạng timestamp
+                }
+                return timestamp;
+            }
+            // Hiển thị tổng tiền
+            document.getElementById('totalPrice').textContent = total.toFixed(2); // Định dạng số tiền với 2 chữ số thập phân
+            
+            // Thêm sự kiện cho nút "Xóa và Thêm vào Giỏ Hàng"
+            document.getElementById('addToCartBtn').addEventListener('click', function() {
+                const userId = localStorage.getItem('username');
+                if (!userId) return; // Nếu không có User ID, thoát hàm
+
+                const phoneNumber = document.getElementById('phoneNumber').value;
+                const address = document.getElementById('address').value;
+
+                // Kiểm tra xem số điện thoại và địa chỉ có được nhập hay không
+                if (!phoneNumber || !address) {
+                    alert("Vui lòng nhập số điện thoại và địa chỉ.");
+                    return;
+                }
+
+                const timestamp = getTimestampOnce(); // Lấy timestamp hiện tại
+                const cartKey = `${userId}_${timestamp}`;
+
+                selectedProducts.forEach(product => {
+                    const productId = product.id; // Lấy ID sản phẩm từ localStorage
+                    const productName = product.name;
+                    const price = product.price;
+                    const quantity = product.quantity;
+
+                    // Gọi hàm thêm sản phẩm vào giỏ hàng tạm thời
+                    addToCart(cartKey, productId, productName, price, quantity, phoneNumber, address);
+                });
+
+                // Xóa sản phẩm khỏi localStorage sau khi thêm vào giỏ hàng tạm thời
+                localStorage.removeItem('selectedProducts');
+                const selectedProductsList = document.getElementById('selectedProductsList');
+                selectedProductsList.innerHTML = '<li class="list-group-item">Không có sản phẩm nào được chọn.</li>';
+                document.getElementById('totalPrice').textContent = '0';
+            });
+        };
+        function removeFromCart(productId) {
+            const userId = localStorage.getItem('username');
+            if (!userId) return; // Nếu không có User ID, thoát hàm
+
+            const cartRef = firebase.database().ref(`cart/${userId}/${productId}`);
+            cartRef.remove()
+                .then(() => {
+                    
+                })
+                .catch((error) => {
+                    console.error("Đã xảy ra lỗi khi xóa sản phẩm khỏi giỏ hàng: ", error);
+                });
+        }
+        function addToCart(cartKey, productId, productName, price, quantity, phoneNumber, address) {
+            // Sử dụng Firebase để thêm sản phẩm vào giỏ hàng
+            const productData = {
+                productName: productName,
+                price: price,
+                quantity: quantity
+            };
+
+            const cartRef = firebase.database().ref(`pending-cart/${cartKey}`);
+            
+            // Thêm sản phẩm vào giỏ hàng
+            cartRef.child(productId).set(productData)
+                .then(() => {
+                    // Thêm thông tin vào mục info
+                    return cartRef.child('info').set({
+                        phoneNumber: phoneNumber,
+                        address: address
+                    });
+                })
+                .then(() => {
+                    alert("Sản phẩm và thông tin đã được thêm vào giỏ hàng thành công!");
+
+                    // Xóa sản phẩm khỏi giỏ hàng
+                    removeFromCart(productId);
+
+                    // Xóa tất cả sản phẩm khỏi localStorage và cập nhật giao diện
+                    const selectedProducts = JSON.parse(localStorage.getItem('selectedProducts')) || [];
+                    if (selectedProducts.length > 0) {
+                        // Xóa sản phẩm khỏi localStorage
+                        localStorage.removeItem('selectedProducts');
+
+                        // Cập nhật giao diện
+                        const selectedProductsList = document.getElementById('selectedProductsList');
+                        selectedProductsList.innerHTML = '<li class="list-group-item">Không có sản phẩm nào được chọn.</li>';
+                        document.getElementById('totalPrice').textContent = '0';
+                    }
+                })
+                .catch((error) => {
+                    console.error("Đã xảy ra lỗi khi thêm sản phẩm vào giỏ hàng: ", error);
+                });
+        }
+    </script>
+</body>
+</html>

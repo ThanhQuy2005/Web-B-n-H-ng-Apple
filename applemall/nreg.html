@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" href="login.css" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update data</title>
+    <link rel="stylesheet" href="login.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    
+    <script type="module">
+    
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+      import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js"; 
+      import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+        authDomain: "msgapp-6be20.firebaseapp.com",
+        databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "msgapp-6be20",
+        storageBucket: "msgapp-6be20.appspot.com",
+        messagingSenderId: "34053619852",
+        appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+      };
+      
+    
+      // Initialize Firebase
+     
+      const app = initializeApp(firebaseConfig);
+      const database = getDatabase(app); // Get a reference to the database
+      const provider = new GoogleAuthProvider();
+      const auth = getAuth(app);
+    
+      // Define the function to write user data
+      function writeUserData(name, email) {
+        set(ref(database, 'users/' + name), {
+            email: email,
+            timestamp: Date.now() // Thêm timestamp vào đây
+        });
+    }
+      
+      // Hàm kiểm tra sự tồn tại của tên đăng nhập và email
+function checkUserExists(name, email) {
+  const nameRef = ref(database, 'users/' + name);
+  const emailRef = ref(database, 'users'); // Chúng ta sẽ duyệt qua tất cả người dùng để kiểm tra email
+
+  return new Promise((resolve, reject) => {
+    onValue(nameRef, (snapshot) => {
+      if (snapshot.exists()) {
+        resolve({ exists: true, type: 'username' });
+      } else {
+        // Kiểm tra email
+        onValue(emailRef, (snapshot) => {
+          let emailExists = false;
+          snapshot.forEach((childSnapshot) => {
+            const userData = childSnapshot.val();
+            if (userData.email === email) {
+              emailExists = true;
+            }
+          });
+          resolve({ exists: emailExists, type: 'email' });
+        });
+      }
+    }, reject);
+  });
+}
+
+      function validateAndSubmit() {
+        const name = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('password-cf').value;
+        const passwordError = document.getElementById('password-error');
+        const usernameError = document.getElementById('username-error');
+        const emailError = document.getElementById('email-error');
+
+        // Reset error messages
+        passwordError.innerText = '';
+        usernameError.innerText = '';
+        let username = document.getElementById('username').value.trim();
+        let passwordCf = document.getElementById('password-cf').value.trim();
+
+        // Kiểm tra nếu bất kỳ ô nào để trống
+        if (!username || !password || !passwordCf) {
+            alert("Hãy nhập đủ thông tin")
+        } 
+
+        // Check if password is less than 8 characters
+        if (password.length < 8) {
+          passwordError.innerText = 'Mật khẩu phải có ít nhất 8 ký tự!';
+          passwordError.style.color = 'red';
+          return; // Stop the function if the condition is not met
+        }
+
+        // Check if password and confirm password match
+        if (password !== confirmPassword) {
+          passwordError.innerText = 'Mật khẩu không trùng!';
+          passwordError.style.color = 'red';
+          return; // Stop the function if the condition is not met
+        }
+
+        // Check if username or email already exists
+        checkUserExists(name, email).then(result => {
+          if (result.exists) {
+            if (result.type === 'username') {
+              usernameError.innerText = 'Tên đăng nhập đã tồn tại!';
+              usernameError.style.color = 'red';
+            } else {
+              emailError.innerText = 'Email đã được sử dụng!';
+              emailError.style.color = 'red';
+            }
+            return; // Stop the function if the condition is not met
+          }
+          
+          const emailip = localStorage.getItem('LocalEmail');
+          // If all validations pass
+          writeUserData(name, emailip, password);
+          alert('Đăng kí thành công!');
+          window.location.href = 'login.html';
+        });
+      }
+    
+      // Event listener for the submit button
+      document.addEventListener('DOMContentLoaded', () => {
+        const LocalEmail = localStorage.getItem('LocalEmail');
+        document.getElementById("Lemail").placeholder = LocalEmail;
+        const submitButton = document.getElementById('submit');
+        submitButton.addEventListener('click', (event) => {
+          event.preventDefault();
+          validateAndSubmit();
+        });
+      });
+    
+
+
+
+
+    </script>
+    
+
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="form-container register-container">
+        <form>
+
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="form-container login-container">
+        <form class="form-lg">
+            <h1>Đăng kí</h1> <!-- REG -->
+            <div class="form-control">
+              <input type="text" id="username" placeholder="Tên đăng nhập" />
+              <small id="username-error"></small>
+              <span></span>
+            </div>
+            <div class="form-control">
+              <input type="email" id="Lemail" placeholder="LocalEmail" readonly/>
+              
+              <span></span>
+            </div>
+            <div class="form-control">
+              <input type="password" id="password" placeholder="Mật khẩu" />
+              <small id="password-error"></small>
+              <span></span>
+            </div>
+            <div class="form-control">
+              <input type="password" id="password-cf" placeholder="Xác nhận mật khẩu" />
+              <small id="validate"></small>
+              <span></span>
+            </div>
+            <button type="submit" value="submit" id="submit">Đăng kí</button>
+          
+          
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="overlay-container">
+        <div class="overlay">
+          <div class="overlay-panel overlay-left">
+            <h1 class="title">
+              Hello
+            </h1>
+            <p>"Khám phá công nghệ, nâng tầm cuộc sống."</p>
+            <button class="ghost" id="login">
+              Login
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <div class="overlay-panel overlay-right">
+            <h1 class="title">
+              APPLE - MALL
+            </h1>
+            <p>
+                "Cập nhật thông tin tài khoản"
+            </p>
+           
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="nreg.js"></script>
+</html>

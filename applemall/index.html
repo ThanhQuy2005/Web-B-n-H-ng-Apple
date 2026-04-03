@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Sản Phẩm</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        form {
+            max-width: 600px;
+            margin: auto;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select, textarea, button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        #upload-form {
+            margin-bottom: 20px;
+        }
+        #message {
+            margin-top: 20px;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h2>Thêm Sản Phẩm Mới</h2>
+    
+    <!-- Form tải lên ảnh -->
+    <h3>Tải lên ảnh</h3>
+    <form id="upload-form">
+        <input type="file" id="file-input" accept="image/*" required />
+        <button type="submit">Tải lên</button>
+    </form>
+    <div id="message"></div>
+
+    <form action="add_product.php" method="POST">
+        <!-- Tên sản phẩm -->
+        <label for="name">Tên sản phẩm:</label>
+        <input type="text" id="name" name="name" required>
+
+        <!-- Thương hiệu -->
+        <label for="brand">Thương hiệu:</label>
+        <input type="text" id="brand" name="brand" required>
+
+        <!-- Trường ảnh -->
+        <label for="image">Ảnh:</label>
+        <input type="text" id="image" name="image" required readonly>
+
+        <!-- Danh mục -->
+        <label for="category">Danh mục:</label>
+        <input type="text" id="category" name="category" placeholder="Smartphone, Tablet, Accessories" required>
+
+        <!-- Giá -->
+        <label for="price">Giá (VND):</label>
+        <input type="number" id="price" name="price" step="0.01" required>
+
+        <!-- Số lượng -->
+        <label for="stock">Số lượng tồn kho:</label>
+        <input type="number" id="stock" name="stock" required>
+
+        <!-- Màu sắc -->
+        <label for="colors">Màu sắc (nhập các màu, phân tách bởi dấu phẩy):</label>
+        <input type="text" id="colors" name="colors" placeholder="Ví dụ: Black, White, Blue" required>
+
+        <!-- Dung lượng -->
+        <label for="capacities">Dung lượng (nhập các tùy chọn, phân tách bởi dấu phẩy):</label>
+        <input type="text" id="capacities" name="capacities" placeholder="Ví dụ: 128GB, 256GB, 512GB">
+
+        <!-- Mô tả sản phẩm -->
+        <label for="description">Mô tả sản phẩm:</label>
+        <textarea id="description" name="description" rows="4"></textarea>
+
+        <!-- Nút Submit -->
+        <button type="submit">Thêm Sản Phẩm</button>
+    </form>
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(event) {
+            event.preventDefault(); // Ngăn chặn hành động mặc định của form
+
+            const fileInput = document.getElementById('file-input');
+            const file = fileInput.files[0];
+
+            if (file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', 'apple-mall'); // Thay thế bằng upload preset của bạn
+
+                // Gửi yêu cầu tải lên Cloudinary
+                fetch(`https://api.cloudinary.com/v1_1/dbvrvmsmo/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Tải lên thành công:', data);
+                    document.getElementById('message').innerText = 'Tải lên thành công! URL: ' + data.secure_url;
+                    document.getElementById('image').value = data.secure_url; // Điền URL vào trường "Ảnh" trong form sản phẩm
+                })
+                .catch(error => {
+                    console.error('Lỗi tải lên:', error);
+                    document.getElementById('message').innerText = 'Lỗi tải lên!';
+                });
+            } else {
+                document.getElementById('message').innerText = 'Vui lòng chọn một tệp tin.';
+            }
+        });
+    </script>
+</body>
+</html>

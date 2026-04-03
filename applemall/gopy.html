@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet"href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"> 
+    <title>Layout</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script> 
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" type="text/css" href="gopy.css">
+</head>
+<body>
+  <div class="hedding">
+    <!-- Header -->
+  <header class="container" >
+    <a href="Layout.html"><img class = "pull-right" src="images/logo/logo1.jpg" width="200" height="130"/><a></a>
+    <div class="Shopping-mall">
+        <h1>APPLE - MALL</h1>
+        <h5>cửa hàng trực tuyến của apple</h5>
+    </div>
+  </header>
+  <!-- Navbar -->
+  <nav class="navbar navbar-inverse">
+    <div class="container" style="margin-right: 30px;">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+          <ul class="nav navbar-nav">
+            <a class="navbar-brand" href="Layout.php"><span class="bi bi-apple"></span> Trang chủ </a>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-list-alt"></span> Danh mục<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="macbook.html">Macbook</a></li>
+                <li><a href="#">iPhone</a></li>
+                <li><a href="#">iPad</a></li>
+                <li><a href="#">Apple Watch</a></li>
+                <li><a href="#">AirPods</a></li>
+                <li><a href="#">AirTag</a></li>
+                <li><a href="#">Apple TV 4K</a></li>
+                <li><a href="#">Phụ kiện</a></li>
+              </ul>
+            </li>
+            <li><a href="lienhe.html"><span class="glyphicon glyphicon-earphone"></span> Liên hệ</a></li>
+            <li><a href="gopy.html"><span class="glyphicon glyphicon-envelope"></span> Góp ý</a></li>
+            
+          
+          <ul class="nav navbar-nav navbar-right">
+            
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="glyphicon glyphicon-user"></span> Tài khoản<span class="caret"></span></a>
+              <ul class="dropdown-menu">
+                <li><a href="login.html">Tạo tài khoản</a></li>
+                <li role="separator" class="divider"></li>
+                <li><a href="#">Đăng xuất</a></li>
+                <li><a href="#">Đổi mật khẩu</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div><!-- /.navbar-collapse -->
+      </div><!-- /.container-fluid -->
+  </nav>
+  </div>
+  <div class="Layout">
+    <div class="container " style = "height: auto">
+        <form class="Layout-gopy">
+            <div class="complaint">
+                
+                <h2>Góp ý</h2>
+    
+                <label for="fullname">Họ và tên:</label>
+                <input class="gopy-bt" type="text" id="fullname" name="fullname" required>
+            
+            
+                <label for="email">Email:</label>
+                <input class="gopy-bt" type="email" id="email" name="email" required>
+            
+            
+                <label for="mobile">Mobile:</label>
+                <input class="gopy-bt" type="tel" id="mobile" name="mobile" required>
+            
+            
+                <label for="product">Sản phẩm:</label>
+                <select id="product" name="product">
+                    <option value="sp"></option>
+                    <option value="sp">Iphone</option>
+                    <option value="sp">Macbook</option>
+                    <option value="sp">Apple watch</option>
+                    <option value="sp">...</option>
+                </select>
+            
+                <label for="feedback">Nội dung góp ý:</label>
+                <textarea id="feedback" name="feedback" rows="5" required></textarea>
+            </div>
+                
+            <button class="btgopy" type="submit">Gửi</button>
+        </form>
+    </div>
+  </div>
+  
+  
+<!-- Footer -->
+<footer>
+  <div class="footer-container">
+      <div class="footer-section">
+          <h3><b>Giới thiệu Apple Mall</b></h3>
+          <ul>
+              <li><a href="#">Giới thiệu Chung</a></li>
+              <li><a href="#">Hướng dẫn mua hàng Online</a></li>
+              <li><a href="#">Hình thức thanh toán</a></li>
+              <li><a href="#">Quy trình giao hàng</a></li>
+              <li><a href="#">Quy định sao lưu dữ liệu</a></li>
+              <li><a href="#">Tuyển dụng</a></li>
+          </ul>
+      </div>
+
+      <div class="footer-section">
+          <h3><b>Các chính sách</b></h3>
+          <ul>
+              <li><a href="#">Chính sách bảo hành</a></li>
+              <li><a href="#">Chính sách đổi trả</a></li>
+              <li><a href="#">Trả góp 0% lãi suất</a></li>
+              <li><a href="#">Đổi cũ lấy mới</a></li>
+              <li><a href="#">Chính sách bảo mật</a></li>
+              <li><a href="#">Câu hỏi thường gặp</a></li>
+              <li><a href="#">Điều khoản sử dụng</a></li>
+          </ul>
+      </div>
+
+      <div class="footer-section contact-info">
+          <h3><b>Thông tin liên hệ</b></h3>
+          <p>Mua hàng: <strong>1900.xx.xx.xx</strong> (8h00 - 21h30)</p>
+          <p>Bảo hành: <strong>1900.xx.xx.xx</strong> (9h00 - 18h30)</p>
+          <p>Khếu nại: <strong>1900.xx.xx.xx</strong></p>
+          <p>Hợp tác kinh doanh: <strong>1900.xx.xx.xx</strong></p>
+          <p>Email: <strong>XXX.com</strong></p>
+      </div>
+
+      <div class="footer-section social">
+          <h3><b>Kết nối với chúng tôi</b></h3>
+          <div class="social-icons">
+              <a href="#"><img src="images\logo\facebook.png" alt="Facebook"></a>
+              <a href="#"><img src="images\logo\tiktok.png" alt="TikTok"></a>
+              <a href="#"><img src="images\logo\instagram.png" alt="Instagram"></a>
+              <a href="#"><img src="images\logo\image_159.png" alt="Zalo"></a>
+          </div>
+          <h3><b>Chứng nhận</b></h3>
+          <div class="website-links">
+            <img src="images\logo\thuong_hieu_manh_2013_icon_b56f772475.svg" alt="CN1">
+            <img src="images\logo\da_thong_bao_bo_cong_thuong_icon_64785fb3f7.svg" alt="CN2">
+          </div>
+          <h3><b>Phương Thức Thanh Toán</b></h3>
+          <div class="payment-methods">
+              <img src="images\logo\visa_icon_a6c024d37b.svg" alt="Visa">
+              <img src="images\logo\mastercard_icon_e336a980d8.svg" alt="matercard">
+              <img src="images\logo\jcb_icon_535e51317a.svg" alt="JCB">
+              <img src="images\logo\vnpay_icon_ba16ea588c.svg" alt="QR VN-Pay">
+              <img src="images\logo\zalopay_icon_f54e43f9b4.svg" alt="ZaloPay">
+              <img src="images\logo\Property_1_apple_pay_icon_8ed897d7bb.svg" alt="Apple Pay">
+          </div>
+      </div>
+  </div>
+</footer>
+<footer class="panel panel-default">
+<div class = "panel-heading text-center"> 
+    <p>VLU &copy; Apple - Small</p> 
+</div>
+</footer>
+  </div>
+  <div class="fixed-icons">
+    <!-- ChatBox -->
+    <a href="#" class="icon-container"><img src="images/logo/chatbox.png" alt=""></a>
+    <a href="https://zalo.me/"><img src="images/logo/Icon_of_Zalo.svg.webp" alt="Zalo"></a>
+    <a href="face.html"><img src="images/logo/facebook.png" alt=""></a>
+    <a href="https://messenger.com/"><img src="images/logo/messenger.webp" alt="Messenger"></a>
+  </div>
+<script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+<script src="Scrip.js"></script>
+</body>
+</html>
+

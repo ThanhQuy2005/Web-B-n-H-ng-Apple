@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" href="login.css" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Validate form</title>
+    <link rel="stylesheet" href="login.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+      import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js"; 
+      import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+        authDomain: "msgapp-6be20.firebaseapp.com",
+        databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "msgapp-6be20",
+        storageBucket: "msgapp-6be20.appspot.com",
+        messagingSenderId: "34053619852",
+        appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+      };
+      
+      const app = initializeApp(firebaseConfig);
+      const database = getDatabase(app);
+      const auth = getAuth(app);
+
+      // Write user data (without password) to the database
+      function writeUserData(name, email) {
+        set(ref(database, 'users/' + name), {
+            email: email,
+            timestamp: Date.now() // Thêm timestamp vào đây
+        });
+    }
+      
+      function checkUserExists(name, email) {
+        const nameRef = ref(database, 'users/' + name);
+        const emailRef = ref(database, 'users');
+
+        return new Promise((resolve, reject) => {
+          onValue(nameRef, (snapshot) => {
+            if (snapshot.exists()) {
+              resolve({ exists: true, type: 'username' });
+            } else {
+              onValue(emailRef, (snapshot) => {
+                let emailExists = false;
+                snapshot.forEach((childSnapshot) => {
+                  const userData = childSnapshot.val();
+                  if (userData.email === email) {
+                    emailExists = true;
+                  }
+                });
+                resolve({ exists: emailExists, type: 'email' });
+              });
+            }
+          }, reject);
+        });
+      }
+
+      function validateAndSubmit() {
+        const name = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('password-cf').value;
+        const passwordError = document.getElementById('password-error');
+        const usernameError = document.getElementById('username-error');
+        const emailError = document.getElementById('email-error');
+        const submitButton = document.getElementById('submit');
+
+        // Reset error messages
+        passwordError.innerText = '';
+        usernameError.innerText = '';
+        emailError.innerText = '';
+
+        // Disable the submit button
+        submitButton.disabled = true;
+
+        if (password.length < 8) {
+            passwordError.innerText = 'Mật khẩu phải có ít nhất 8 ký tự!';
+            passwordError.style.color = 'red';
+            // Enable the submit button again after 5 seconds
+            setTimeout(() => {
+                submitButton.disabled = false;
+            }, 5000);
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            passwordError.innerText = 'Mật khẩu không trùng!';
+            passwordError.style.color = 'red';
+            // Enable the submit button again after 5 seconds
+            setTimeout(() => {
+                submitButton.disabled = false;
+            }, 5000);
+            return;
+        }
+
+        checkUserExists(name, email).then(result => {
+            if (result.exists) {
+                if (result.type === 'username') {
+                    usernameError.innerText = 'Tên đăng nhập đã tồn tại!';
+                    usernameError.style.color = 'red';
+                } else {
+                    emailError.innerText = 'Email đã được sử dụng!';
+                    emailError.style.color = 'red';
+                }
+                // Enable the submit button again after 5 seconds
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                }, 5000);
+                return;
+            }
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then(() => {
+                    writeUserData(name, email);
+                    alert('Đăng kí thành công!');
+                    // Enable the submit button again after 5 seconds
+                    setTimeout(() => {
+                        submitButton.disabled = false;
+                    }, 5000);
+                })
+                .catch((error) => {
+                    console.error('Error during registration:', error);
+                    // Enable the submit button again after 5 seconds
+                    setTimeout(() => {
+                        submitButton.disabled = false;
+                    }, 5000);
+                });
+        });
+    }
+    
+      document.addEventListener('DOMContentLoaded', () => {
+        const submitButton = document.getElementById('submit');
+        submitButton.addEventListener('click', (event) => {
+          event.preventDefault();
+          validateAndSubmit();
+        });
+      });
+
+      // Updated login function using Firebase Authentication
+     // Updated login function using Firebase Authentication
+  document.getElementById('submit1').addEventListener('click', (event) => {
+      event.preventDefault();
+      const emailInput = document.querySelector('.email-2').value;
+      const passwordInput = document.querySelector('.password-2').value;
+      const loginOutput = document.getElementById('password-error-2');
+
+      signInWithEmailAndPassword(auth, emailInput, passwordInput)
+        .then((userCredential) => {
+          // Lấy email của người dùng
+          const userEmail = userCredential.user.email;
+          const emailRef = ref(database, 'users');
+
+          // Truy vấn Realtime Database để lấy username
+          onValue(emailRef, (snapshot) => {
+            let username = '';
+            let emailExists = false;
+
+            snapshot.forEach((childSnapshot) => {
+              const userData = childSnapshot.val();
+              // Kiểm tra xem email có tồn tại không
+              if (userData.email === userEmail) {
+                emailExists = true;
+                username = childSnapshot.key; // Tên người dùng là khóa của node
+              }
+            });
+
+            if (emailExists) {
+              // Lưu username vào localStorage
+              localStorage.setItem('username', username);
+              loginOutput.innerText = 'Login successful!';
+              loginOutput.style.color = 'green';
+              // Redirect to the main page or user dashboard
+              window.location.href = 'Layout.php';
+            } else {
+              loginOutput.innerText = 'Invalid email or password.';
+              loginOutput.style.color = 'red';
+            }
+          });
+        })
+        .catch((error) => {
+          loginOutput.innerText = 'Invalid email or password.';
+          loginOutput.style.color = 'red';
+          console.error('Login error:', error);
+        });
+    });
+//google-login
+document.getElementById('google-login').addEventListener('click', function() {
+  const provider = new GoogleAuthProvider();
+  signInWithPopup(auth, provider)
+    .then((result) => {
+      const userEmail = result.user.email;
+      const emailRef = ref(database, 'users');
+
+      // Truy vấn Realtime Database để lấy username
+      onValue(emailRef, (snapshot) => {
+        let username = '';
+        let emailExists = false;
+
+        snapshot.forEach((childSnapshot) => {
+          const userData = childSnapshot.val();
+          // Kiểm tra xem email có tồn tại không
+          if (userData.email === userEmail) {
+            emailExists = true;
+            username = childSnapshot.key; // Tên người dùng là khóa của node
+          }
+        });
+
+        if (emailExists) {
+          // Lưu username vào localStorage
+          localStorage.setItem('username', username);
+          window.location.href = 'Layout.php'; // Chuyển hướng đến trang chính
+        } else {
+          // Nếu email không tồn tại trong database, có thể lưu email để đăng ký
+          localStorage.setItem('LocalEmail', userEmail);
+          window.location.href = 'nreg.html'; // Chuyển hướng đến trang đăng ký
+        }
+      });
+    })
+    .catch((error) => {
+      console.error('Error during sign-in:', error);
+    });
+});
+
+// Lặp lại cho google-login2 nếu cần
+document.getElementById('google-login2').addEventListener('click', function() {
+  const provider = new GoogleAuthProvider();
+  signInWithPopup(auth, provider)
+    .then((result) => {
+      const userEmail = result.user.email;
+      const emailRef = ref(database, 'users');
+
+      // Truy vấn Realtime Database để lấy username
+      onValue(emailRef, (snapshot) => {
+        let username = '';
+        let emailExists = false;
+
+        snapshot.forEach((childSnapshot) => {
+          const userData = childSnapshot.val();
+          // Kiểm tra xem email có tồn tại không
+          if (userData.email === userEmail) {
+            emailExists = true;
+            username = childSnapshot.key; // Tên người dùng là khóa của node
+          }
+        });
+
+        if (emailExists) {
+          // Lưu username vào localStorage
+          localStorage.setItem('username', username);
+          window.location.href = 'Layout.php'; // Chuyển hướng đến trang chính
+        } else {
+          // Nếu email không tồn tại trong database, có thể lưu email để đăng ký
+          localStorage.setItem('LocalEmail', userEmail);
+          window.location.href = 'nreg.html'; // Chuyển hướng đến trang đăng ký
+        }
+      });
+    })
+    .catch((error) => {
+      console.error('Error during sign-in:', error);
+    });
+});
+    </script>
+    
+
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="form-container register-container">
+        <form>
+          <h1>Đăng kí</h1> <!-- REG -->
+          <div class="form-control">
+            <input type="text" id="username" placeholder="Tên đăng nhập" />
+            <small id="username-error"></small>
+            <span></span>
+          </div>
+          <div class="form-control">
+            <input type="email" id="email" placeholder="Email" />
+            <small id="email-error"></small>
+            <span></span>
+          </div>
+          <div class="form-control">
+            <input type="password" id="password" placeholder="Mật khẩu" />
+            <small id="password-error"></small>
+            <span></span>
+          </div>
+          <div class="form-control">
+            <input type="password" id="password-cf" placeholder="Xác nhận mật khẩu" />
+            <small id="validate"></small>
+            <span></span>
+          </div>
+          <button type="submit" value="submit" id="submit">Đăng kí</button>
+          
+         
+          <span>Hoặc sử dụng tài khoản</span>
+          <div class="social-container">
+            <a href="#" class="social"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social" id="google-login"><i class="fa-brands fa-google"></i></a>
+            <a href="#" class="social"><i class="fa-brands fa-apple"></i></i></a>
+          </div>
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="form-container login-container">
+        <form class="form-lg">
+          <h1>Đăng nhập</h1>
+          <div class="form-control2">
+            <input type="text" class="email-2" placeholder="Email" />
+            <small class="email-error-2"></small>
+            <span></span>
+          </div>
+          <div class="form-control2">
+            <input type="password" class="password-2" placeholder="Password" />
+            <small id="password-error-2" class="password-error-2"></small>
+            <span></span>
+          </div>
+          <div class="content">
+            <div class="checkbox">
+              <input type="checkbox" name="checkbox" id="checkbox" />
+              <label for="">Ghi nhớ</label>
+            </div>
+            <div class="pass-link">
+              <a href="#" id="fpass">Quên mật khẩu</a>
+            </div>
+          </div>
+          <button id="submit1">Đăng nhập</button>
+          <span>Hoặc sử dụng tài khoản</span>
+          <div class="social-container">
+            <a href="#" class="social"
+              ><i class="fa-brands fa-facebook-f"></i
+            ></a>
+            <a href="#" class="social" id="google-login2"><i class="fa-brands fa-google"></i></a>
+            <a href="#" class="social"><i class="fa-brands fa-apple"></i></i></a>
+          </div>
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="overlay-container">
+        <div class="overlay">
+          <div class="overlay-panel overlay-left">
+            <h1 class="title">
+              Hello
+            </h1>
+            <p>"Khám phá công nghệ, nâng tầm cuộc sống."</p>
+            <button class="ghost" id="login">
+              Login
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <div class="overlay-panel overlay-right">
+            <h1 class="title">
+              APPLE - MALL
+            </h1>
+            <p>
+                "Công nghệ chạm đến tương lai"
+            </p>
+            <button class="ghost" id="register">
+              Đăng kí
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="login.js"></script>
+</html>

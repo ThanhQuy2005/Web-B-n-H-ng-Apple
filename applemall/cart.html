@@ -1,0 +1,230 @@
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra giỏ hàng</title>
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+       .Shopping-mall{
+        
+        bottom: 20px;
+        font-variant: small-caps;
+        }
+        .Shopping-mall>h1{
+        font-family: Impact;
+        font-size: 50px;
+        color: white;
+        letter-spacing: 0.3px;
+        text-shadow: 0 0 2px black;
+        padding-bottom: 0px;
+        border-bottom: 2px dotted gray;
+        margin: 0px;
+        }
+        .Shopping-mall>h5{
+        margin-top: 5px;
+        letter-spacing: 0.5px;
+        } 
+        body {
+            background-color: #f7fafc;
+            font-family: Arial, sans-serif;
+        }
+        header {
+            background-color: #2d3748;
+            color: white;
+            padding: 10px;
+            display:flex;
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header nav ul {
+            display: flex;
+            gap: 1rem;
+        }
+        header nav ul li a {
+            color: white;
+            text-decoration: none;
+        }
+        header nav ul li a:hover {
+            color: #a0aec0;
+        }
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        main h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        main .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        main .input-group input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 0.25rem;
+        }
+        main .input-group button {
+            background-color: #4299e1;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+        main .input-group button:hover {
+            background-color: #3182ce;
+        }
+        main ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+        }
+        main ul li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        main ul li .item-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        main ul li .item-info img {
+            width: 4rem;
+            height: 4rem;
+            object-fit: cover;
+            border-radius: 0.25rem;
+        }
+        main ul li .item-info div {
+            display: flex;
+            flex-direction: column;
+        }
+        main ul li .item-info div span {
+            font-weight: 600;
+        }
+        main ul li button {
+            background-color: #e53e3e;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+        main ul li button:hover {
+            background-color: #c53030;
+        }
+    </style>
+    <script type="module">
+        // Import Firebase App và Database
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getDatabase, ref, get, remove } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        // Cấu hình Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+            authDomain: "msgapp-6be20.firebaseapp.com",
+            databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "msgapp-6be20",
+            storageBucket: "msgapp-6be20.firebasestorage.app",
+            messagingSenderId: "34053619852",
+            appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+        }; 
+
+        // Khởi tạo Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Hàm kiểm tra giỏ hàng của người dùng
+        window.checkCart = function() {
+            const userName = document.getElementById('checkUserName').value; // Tên người dùng
+            const userRef = ref(database, 'cart/' + userName);
+            const cartList = document.getElementById('cartList'); // Danh sách giỏ hàng
+
+            // Xóa nội dung cũ trong danh sách
+            cartList.innerHTML = '';
+
+            get(userRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const cartItems = snapshot.val();
+                    for (const product in cartItems) {
+                        const item = cartItems[product];
+                        const listItem = document.createElement('li');
+                        listItem.className = "flex justify-between items-center p-2 border-b";
+                        listItem.innerHTML = `
+                            <div class="item-info">
+                                <img src="https://placehold.co/100x100" alt="Hình ảnh sản phẩm ${product}" class="w-16 h-16 object-cover rounded">
+                                <div>
+                                    <span>Sản phẩm:</span> ${product}, 
+                                    <span>Giá:</span> ${item.price}, 
+                                    <span>Số lượng:</span> ${item.quantity}
+                                </div>
+                            </div>
+                            <button onclick="removeItem('${userName}', '${product}')" class="bg-red-500 text-white p-1 rounded">
+                                <i class="fas fa-trash-alt"></i> Xóa
+                            </button>
+                        `;
+                        cartList.appendChild(listItem);
+                    }
+                } else {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = 'Người dùng không tồn tại hoặc giỏ hàng trống.';
+                    cartList.appendChild(listItem);
+                }
+            }).catch((error) => {
+                console.error('Lỗi khi kiểm tra giỏ hàng:', error);
+            });
+        };
+
+        // Hàm xóa sản phẩm khỏi giỏ hàng
+        window.removeItem = function(userName, product) {
+            const productRef = ref(database, 'cart/' + userName + '/' + product);
+            remove(productRef).then(() => {
+                alert('Sản phẩm đã được xóa khỏi giỏ hàng.');
+                checkCart(); // Cập nhật lại danh sách giỏ hàng
+            }).catch((error) => {
+                console.error('Lỗi khi xóa sản phẩm:', error);
+            });
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="Shopping-mall">
+                <h1>APPLE - MALL</h1>
+                <h5>cửa hàng trực tuyến của apple</h5>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#">Trang chủ</a></li>
+                    <li><a href="#">Sản phẩm</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <h2>Nhập tên người dùng</h2>
+        <div class="input-group">
+            <input type="text" id="checkUserName" placeholder="Tên người dùng" required>
+            <button onclick="checkCart()">Kiểm tra giỏ hàng</button>
+        </div>
+        <ul id="cartList">
+            <!-- Danh sách sản phẩm sẽ được hiển thị ở đây -->
+        </ul>
+    </main>
+</body>
+</html>

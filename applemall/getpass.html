@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update data</title>
+    <link rel="stylesheet" href="login.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+      import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+        authDomain: "msgapp-6be20.firebaseapp.com",
+        databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "msgapp-6be20",
+        storageBucket: "msgapp-6be20.appspot.com",
+        messagingSenderId: "34053619852",
+        appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      // Function to handle password reset
+      document.addEventListener('DOMContentLoaded', function() {
+        const submitButton = document.getElementById('submit');
+        submitButton.addEventListener('click', function(event) {
+          event.preventDefault(); // Ngăn chặn hành vi mặc định của nút submit
+          const email = document.getElementById('email').value;
+
+          sendPasswordResetEmail(auth, email)
+            .then(() => {
+              alert('Email xác nhận đã được gửi! Kiểm tra hộp thư của bạn.');
+              window.location.href = 'login.html';
+            })
+            .catch((error) => {
+              const errorCode = error.code;
+              const errorMessage = error.message;
+              alert(`Lỗi: ${errorMessage}`);
+            });
+        });
+      });
+    </script>
+</head>
+<body>
+    <div class="container" id="container">
+      <div class="form-container register-container">
+        <form>
+          <!-- Form đăng ký có thể thêm ở đây -->
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="form-container login-container">
+        <form class="form-lg">
+            <h1>Quên mật khẩu?</h1> <!-- REG -->
+            
+            <div class="form-control">
+              <input type="email" id="email" placeholder="Nhập email" required />
+              <span></span>
+            </div>
+          
+            <button type="submit" value="submit" id="submit">Xác nhận</button>
+          
+        </form>
+      </div>
+      <!--LOGIN-->
+      <div class="overlay-container">
+        <div class="overlay">
+          <div class="overlay-panel overlay-left">
+            <h1 class="title">Hello</h1>
+            <p>"Khám phá công nghệ, nâng tầm cuộc sống."</p>
+            <button class="ghost" id="login">
+              Login
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <div class="overlay-panel overlay-right">
+            <h1 class="title">APPLE - MALL</h1>
+            <p>"Tìm lại mật khẩu"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

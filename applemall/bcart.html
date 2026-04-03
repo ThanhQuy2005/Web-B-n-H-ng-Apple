@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra giỏ hàng</title>
+    <script type="module">
+        // Import Firebase App và Database
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js';
+        import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js';
+
+        // Cấu hình Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMTwuUfgQDz5Rtqm-7iUW2upyf4Ym9q_c",
+            authDomain: "msgapp-6be20.firebaseapp.com",
+            databaseURL: "https://msgapp-6be20-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "msgapp-6be20",
+            storageBucket: "msgapp-6be20.firebasestorage.app",
+            messagingSenderId: "34053619852",
+            appId: "1:34053619852:web:f4e36d95f8ac386a29bba9"
+        }; 
+
+        // Khởi tạo Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Hàm kiểm tra giỏ hàng của người dùng
+        window.checkCart = function() {
+            const userName = document.getElementById('checkUser Name').value; // Tên người dùng
+            const userRef = ref(database, 'cart/' + userName);
+            const cartList = document.getElementById('cartList'); // Danh sách giỏ hàng
+
+            // Xóa nội dung cũ trong danh sách
+            cartList.innerHTML = '';
+
+            get(userRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const cartItems = snapshot.val();
+                    for (const product in cartItems) {
+                        const item = cartItems[product];
+                        const listItem = document.createElement('li');
+                        listItem.textContent = `Sản phẩm: ${product}, Giá: ${item.price}, Số lượng: ${item.quantity}`;
+                        cartList.appendChild(listItem);
+                    }
+                } else {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = 'Người dùng không tồn tại hoặc giỏ hàng trống.';
+                    cartList.appendChild(listItem);
+                }
+            }).catch((error) => {
+                console.error('Lỗi khi kiểm tra giỏ hàng:', error);
+            });
+        };
+    </script>
+</head>
+<body>
+    <h1>Kiểm tra giỏ hàng</h1>
+    <div>
+        <h2>Nhập tên người dùng</h2>
+        <input type="text" id="checkUser Name" placeholder="Tên người dùng" required>
+        <button onclick="checkCart()">Kiểm tra giỏ hàng</button>
+    </div>
+    <ul id="cartList">
+        <!-- Danh sách sản phẩm sẽ được hiển thị ở đây -->
+    </ul>
+</body>
+</html>
